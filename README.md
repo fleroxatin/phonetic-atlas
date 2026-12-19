@@ -8,6 +8,14 @@ Lists open in Unicode code point order, so punctuation appears before letters. D
 
 The combined list includes 3,379 entries. This counts transcriptions, symbols, and marks. It cannot represent every sound in human history. Even a single transcription can cover a range of realizations. PHOIBLE guidance is approximate and interpreted from features and spelling.
 
+## Pronunciation audio
+
+All 3,202 built-in consonant and vowel entries have audio. Use **Filters → Audio** to browse [235 entries with recordings](https://fleroxatin.github.io/phonetic-atlas/#/?audio=recording) or [2,967 entries with AI samples](https://fleroxatin.github.io/phonetic-atlas/#/?audio=ai). Clips load on demand. Personal entries stay in your browser and are outside this collection.
+
+The **AI** label marks synthetic approximations for 1,913 consonants and 1,054 vowels. Most consonants occur between two [a] vowels. Unreleased stops follow a single [a]. Isolated non-syllabic vowels glide into [a]. Where a vertical bar separates alternative transcriptions, the audio and the guide follow the first variant.
+
+The generator models resonance, voicing, noise and timing and uses the [Vocos neural vocoder](https://huggingface.co/charactr/vocos-mel-24khz) via [ONNX](https://huggingface.co/audiojs/vocos-mel-24khz). Clicks and the percussive sound combine short modeled transients with synthesized vowels. The resulting mono MP3s use a 24 kHz sample rate. The clips have been checked for playback, silence and clipping. They have not been individually validated by phoneticians. Rare articulations and fine distinctions may sound alike.
+
 ## Personal library
 
 Create a sound from scratch or use an existing guide as a template. The source label **Phonarium** identifies sounds you created or imported. My sounds and Saved are private to the current browser profile and site origin. Use **My sounds → Export library** for a JSON backup. Import merges bookmarks and adds new IDs, preserving entries already in the library. Custom detail links only work where the corresponding entry exists.
@@ -16,7 +24,7 @@ Create a sound from scratch or use an existing guide as a template. The source l
 
 - The IPA and extIPA reference and interactive tables adapt the [IPA chart](https://www.internationalphoneticassociation.org/content/chart) by the International Phonetic Association and [extIPA chart](https://www.icpla.org.uk/resources) by ICPLA. The adapted charts use [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Selected example words are from the [UCLA Phonetics Lab Archive](https://archive.phonetics.ucla.edu/).
 - The language inventory adapts [PHOIBLE 2.0](https://phoible.org/) by Steven Moran and Daniel McCloy (eds.), 2019, under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). See [inventory notes](data/INVENTORY.md) for conventions, source abbreviations, processing, and licensing.
-- Audio links adapt the [Wikimedia Commons IPA index](https://commons.wikimedia.org/wiki/Module:IPA_symbol/data) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Recordings stream directly from Wikimedia on request. Each sound with audio links to the original file page for its author, terms, and license.
+- Recording links adapt the [Wikimedia Commons IPA index](https://commons.wikimedia.org/wiki/Module:IPA_symbol/data) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Recordings stream directly from Wikimedia on request. Each recorded entry links to the original file page for its author, terms, and license.
 - [Gentium](assets/OFL.txt), [DM Sans](assets/dm-sans-LICENSE.txt), and [Newsreader](assets/newsreader-LICENSE.txt) are distributed under the SIL Open Font License.
 
 ## Running locally

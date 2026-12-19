@@ -86,6 +86,8 @@ kbd{border:1px solid var(--line);width:22px;text-align:center;font:13px/21px DM;
 .name small{display:none}
 .listenbox{width:35px;flex-shrink:0}
 .listen{width:35px;height:35px;color:var(--green);flex-shrink:0}
+.listenbox .listen{flex-direction:column;gap:1px}
+.ai-label{font-size:10px;line-height:1.1;letter-spacing:.06em;font-weight:720}
 .listen.playing{background:var(--green);color:white}
 .listen.large{width:auto;padding:0 18px;height:42px;font-size:15px;font-weight:570;background:var(--pine);color:white}
 .listen.large:hover{background:#073b30}
@@ -160,9 +162,11 @@ th:first-child{position:sticky;left:0;z-index:1;text-align:left;min-width:123px;
 .display-glyph .sym{min-width:0;text-align:center;overflow-wrap:anywhere}
 .display-glyph button{position:absolute;bottom:4px;right:4px}
 .detail-top p,.details p,.steps,.examples{font-size:16px;color:#414b45;line-height:1.65;max-width:740px}
-.audio-line{display:flex;justify-content:flex-start;margin-top:20px;gap:19px}
+.audio-line{display:flex;justify-content:flex-start;flex-wrap:wrap;margin-top:20px;gap:10px 19px}
 .audio-line a,.article a,.examples a{text-decoration:underline;text-underline-offset:3px;color:var(--green)}
 .audio-line a{font-size:13px}
+.ai-heading{font-size:14px;font-weight:620;color:var(--green)}
+.detail-top .audio-note{font-size:14px;line-height:1.5;color:var(--muted);margin-top:12px}
 .details{display:grid;grid-template-columns:1fr 30%;gap:9%;padding:42px 0}
 .details h2{margin-bottom:17px}
 .steps{counter-reset:step;list-style:none}
@@ -202,8 +206,7 @@ label{display:block;font-weight:560;font-size:14px;min-width:0}
 label small,summary small{color:var(--muted);font-size:13px;font-weight:400}
 form input:not([type=checkbox]),form select,form textarea,dialog>input{display:block;width:100%;padding:9px 10px;background:#fff;border:1px solid #c7cfc7;margin-top:5px;font-size:15px;font-weight:400;min-height:41px}
 form textarea{resize:vertical}
-.checkbox{display:flex;align-items:center;gap:10px;margin-top:23px}
-.checkbox input{width:17px;height:17px;margin:0;accent-color:var(--green)}
+.audio-filter{margin-top:16px}
 .formfoot{border-top:1px solid var(--line);padding-top:20px;margin-top:24px}
 .danger,.btn.danger:hover{color:#ac2e2a;border-color:#cfaeaa}
 .create-panel{width:min(582px,94vw)}

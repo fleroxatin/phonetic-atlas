@@ -122,10 +122,15 @@ const fields={type:'Category',system:'Source',...features};
 const filterValues={type:Object.keys(types),system:systems};
 for(const k of Object.keys(features))filterValues[k]=[...new Set(library.map(e=>e[k]).filter(Boolean))].sort();
 const transcriptions = new Map(Object.entries(window.AUDIO).map(([s,path])=>[norm(s),path]));
+const audioChoices={'1':'With audio',recording:'Recordings only',ai:'AI samples only'};
 function indexEntry(e){
   e.key=norm(e.symbol);
   e.points=Array.from(raw(e),c=>c.codePointAt(0));
-  e.audio=e.system!=='Custom' && ['Consonant','Vowel'].includes(e.type) && !e.symbol.includes('|') && transcriptions.get(e.key);
+  if(e.system!=='Custom' && ['Consonant','Vowel'].includes(e.type)){
+    const recording=!e.symbol.includes('|') && transcriptions.get(e.key);
+    e.audioKind=recording?'recording':'ai';
+    e.audio=recording||`assets/ai/${e.id}.mp3`;
+  }
   const keywords=[e.name,e.type,types[e.type],e.system,sourceLabel(e.system),...Object.keys(features).map(k=>e[k]),...(e.aliases||[]),...(e.examples||[]),codepoints(e),e.inventoryCount?'PHOIBLE':''].join(' ').toLowerCase().split(/[^\p{L}\p{M}\d+]+/u);
   e.words=new Set(keywords);
   e.aliasSet=new Set((e.aliases||[]).map(x=>x.toLowerCase()));
@@ -144,7 +149,7 @@ function readState(){
   if(Object.hasOwn(sortOptions,p.get('sort')))s.sort=p.get('sort');
   s.q=p.get('q')||'';
   for(const k of Object.keys(fields))if(filterValues[k].includes(p.get(k)))s.filters[k]=p.get(k);
-  if(p.has('audio'))s.filters.audio='1';
+  if(Object.hasOwn(audioChoices,p.get('audio')))s.filters.audio=p.get('audio');
   return s;
 }
 function url(s){
@@ -230,7 +235,10 @@ function findResults(){
   };
   const list=all.filter(e=>{
     if(state.tab==='saved'&&!saved.has(e.id))return false;
-    if(f.some(([k,v])=>k==='audio'?!e.audio:k==='system'?!hasSource(e,v):e[k]!==v))return false;
+    if(f.some(([k,v])=>{
+      if(k==='audio')return v==='1'?!e.audio:e.audioKind!==v;
+      return k==='system'?!hasSource(e,v):e[k]!==v;
+    }))return false;
     if(!q)return true;
     const score=rank(e);
     scores.set(e,score);
@@ -265,7 +273,7 @@ function refresh(){
   const pairs=Object.entries(state.filters);
   $('[data-do="filters"]').classList.toggle('applied',pairs.length>0);
   $('[data-do="random"]').disabled=!results.length;
-  $('#active').innerHTML=pairs.length?`<div class="chips">${pairs.map(([key,v])=>`<button data-remove="${key}">${key==='audio'?'With audio':esc(key==='system'?sourceLabel(v):v)}${icon('x',15)}</button>`).join('')}<button data-do="reset">Clear filters</button></div>`:'';
+  $('#active').innerHTML=pairs.length?`<div class="chips">${pairs.map(([key,v])=>`<button data-remove="${key}">${key==='audio'?audioChoices[v]:esc(key==='system'?sourceLabel(v):v)}${icon('x',15)}</button>`).join('')}<button data-do="reset">Clear filters</button></div>`:'';
   const el=$('#results');
   if(!results.length){
     let title='No matching sounds', note='Try another symbol, spelling, or filter.',cta=button('resetAll','','Reset search');
@@ -325,7 +333,26 @@ function playBtn(e,large=false){
   if(!e.audio)return '';
   const playing=currentAudio?.id===e.id;
   const label=playing?'Pause':'Play';
-  return `<button class="listen ${large?'large':''} ${playing?'playing':''}" data-do="play" data-id="${e.id}" title="${label} recording" aria-label="${label} ${esc(glyph(e))}">${icon(playing?'pause':'play',large?19:20)}${large?(playing?'Pause':'Listen'):''}</button>`;
+  const ai=e.audioKind==='ai';
+  const title=label+(ai?' AI approximation':' recording');
+  const caption=large?(playing?'Pause':'Listen'):ai?'<span class="ai-label">AI</span>':'';
+  return `<button class="listen ${large?'large':''} ${playing?'playing':''}" data-do="play" data-id="${e.id}" title="${title}" aria-label="${title} of ${esc(glyph(e))}">${icon(playing?'pause':'play',large?19:20)}${caption}</button>`;
+}
+function audioPanel(e){
+  if(!e.audio)return '';
+  if(e.audioKind==='recording'){
+    return `<div class="audio-line">${playBtn(e,true)}<a target="_blank" rel="noopener noreferrer" href="${credit(e)}">Recording credits ↗</a></div>`;
+  }
+  const symbol=e.symbol.split('|')[0];
+  let context='';
+  if(e.type==='Consonant'){
+    context=symbol.includes('̚')?'Listen for the closure after [a]. ':'Listen for the consonant between two [a] vowels. ';
+  }else if(e.kind==='Monophthong' && symbol.includes('̯')){
+    context='Listen for the glide into [a]. ';
+  }
+  const variant=e.variants?.length>1?` The sample and guide use the first variant, [${renderIPA(e.variants[0])}].`:'';
+  return `<div class="audio-line">${playBtn(e,true)}<span class="ai-heading">AI approximation</span></div>
+    <p class="audio-note">${context}This sample may miss subtle pronunciation differences.${variant}</p>`;
 }
 function bookmark(e,large=false){
   const on=saved.has(e.id);
@@ -343,7 +370,7 @@ function row(e){
 function resultFilters(){
   dialog('Filter sounds',`<form id="filter-form"><div class="form-grid">
     ${Object.entries(fields).map(([k,v])=>`<label>${v}<select name="${k}"><option value="">Any ${v.toLowerCase()}</option>${filterValues[k].map(value=>`<option value="${esc(value)}"${state.filters[k]===value?' selected':''}>${esc(k==='system'?sourceLabel(value):value)}</option>`).join('')}</select></label>`).join('')}
-    </div><label class="checkbox"><input type="checkbox" name="audio" value="1" ${state.filters.audio?'checked':''}>Only entries with a recording</label>
+    </div><label class="audio-filter">Audio<select name="audio"><option value="">All entries</option>${Object.entries(audioChoices).map(([k,v])=>`<option value="${k}"${state.filters.audio===k?' selected':''}>${v}</option>`).join('')}</select></label>
     <div class="formfoot">${button('clearForm','','Clear all')}<button class="btn primary">Apply filters</button></div></form>`);
   $('#filter-form').onsubmit=ev=>{
     ev.preventDefault();
@@ -375,11 +402,11 @@ function detail(e){
     <div class="detail-top">
       <div class="display-glyph"><span class="sym" style="font-size:${Math.max(32,Math.min(118,235/Math.max(1,[...e.symbol.replace(/\p{M}/gu,'')].length)))}px">${renderIPA(e.symbol)}</span>${action('copy','copy','Copy symbol',e.id)}</div>
       <div><div class="meta">${badge(e)} <span>${esc(sourceLabel(e.system))}</span></div><h1>${esc(e.name)}</h1><p>${esc(e.description)}</p>
-      ${e.audio?`<div class="audio-line">${playBtn(e,true)}<a target="_blank" rel="noopener noreferrer" href="${credit(e)}">Recording credits ↗</a></div>`:''}</div>
+      ${audioPanel(e)}</div>
     </div>
     <div class="details">
       <section><h2>${IsSound?'How to pronounce it':e.type==='Tone'?'How to produce it':'How to use it'}</h2>
-      ${e.variants?.length>1?'<p>These are alternative transcriptions. The guide follows the first one.</p>':''}
+      ${e.variants?.length>1&&e.audioKind!=='ai'?'<p>These are alternative transcriptions. The guide follows the first one.</p>':''}
       <ol class="steps">${e.steps.map(t=>`<li>${renderIPA(t)}</li>`).join('')}</ol>
       <p class="note">${IsSound||e.type==='Tone'?(personal?'Your pronunciation notes.':e.system==='PHOIBLE'?'An approximate guide based on this transcription. Details vary by language and speaker.':'Use these steps as a starting point. Pronunciation varies by language and speaker.'):'This symbol describes how speech is transcribed.'}</p>
       ${e.system!=='PHOIBLE'&&e.examples?.length?'<h2>Examples and comparisons</h2>'+examples(e.examples):''}
@@ -396,14 +423,15 @@ function detail(e){
 function about(){
   const ext=(url,title)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`;
   dialog('About '+siteName,`<div class="article">
-    <p>Browse speech sounds, transcription marks, and tone patterns. Select any row to open a guide, or use the play button to hear a recording where one is available.</p>
+    <p>Browse speech sounds, transcription marks, and tone patterns. Select a row to open a guide or use the speaker button to hear a sound. The AI label identifies generated examples.</p>
     <h3>What’s included</h3>
     <p>This edition contains ${fmt(library.length)} reference entries. The combined list brings together chart symbols and documented transcriptions, including variants and combinations. Historical languages and unrecorded speech make a complete list of every sound ever spoken impossible.</p>
     <p>IPA is the International Phonetic Alphabet. The extensions known as extIPA describe additional speech patterns, including those heard in disordered speech. The chart focuses on these two systems. Use the list for the full range of language inventories.</p>
     <h3>Sources and licenses</h3>
     <p>The interactive tables reorganize the ${ext('https://www.internationalphoneticassociation.org/content/chart','International Phonetic Association chart')} and ${ext('https://www.icpla.org.uk/resources','ICPLA extIPA chart')}. Chart adaptations are shared under ${ext('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')}. Selected word examples come from the ${ext('https://archive.phonetics.ucla.edu/','UCLA Phonetics Lab Archive')}.</p>
     <p>Inventory entries and language data are adapted from ${ext('https://phoible.org/','PHOIBLE 2.0')} (Steven Moran &amp; Daniel McCloy, eds., 2019), under ${ext('https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 3.0')}. The pronunciation steps are approximate interpretations. ${ext('https://github.com/fleroxatin/phonetic-atlas/blob/main/data/INVENTORY.md','Data notes')}</p>
-    <p>Playback streams original recordings from Wikimedia Commons. Open “Recording credits” on each sound page for its author and license. File matches use the ${ext('https://commons.wikimedia.org/wiki/Module:IPA_symbol/data','Commons IPA index')} under CC BY-SA 4.0.</p>
+    <p>Original recordings stream from Wikimedia Commons. Open “Recording credits” on those sound pages for the author and license. File matches use the ${ext('https://commons.wikimedia.org/wiki/Module:IPA_symbol/data','Commons IPA index')} under CC BY-SA 4.0.</p>
+    <p>AI examples use the ${ext('https://huggingface.co/charactr/vocos-mel-24khz','Vocos')} neural vocoder and a phonetic model of resonance, voicing, airflow and timing. These approximations may miss contrasts, especially for rare sounds. Most consonants appear between two [a] vowels. When a vertical bar separates alternatives, the sample uses the first one.</p>
     <p>Gentium, Newsreader and DM Sans are used under the SIL Open Font License.</p>
     <h3>Your library</h3>
     <p>The source label “${esc(siteName)}” identifies sounds you created or imported. Bookmarks and custom sounds stay in this browser. To back them up or transfer them, use Export library in My sounds. Clearing site data removes local entries.</p></div>`,'about-panel');
@@ -486,14 +514,18 @@ async function play(e){
   const same=currentAudio?.entry===e;
   stopAudio();
   if(same||!e.audio)return;
-  const node=new Audio('https://upload.wikimedia.org/wikipedia/commons/'+e.audio);
+  const node=new Audio(e.audioKind==='ai'?e.audio:'https://upload.wikimedia.org/wikipedia/commons/'+e.audio);
   currentAudio={entry:e,id:e.id,node};
   redrawPlay(e);
   node.onended=()=>{if(currentAudio?.node===node)stopAudio();};
   try{await node.play();}catch{
     if(currentAudio?.node!==node)return;
     stopAudio();
-    dialog('Recording unavailable',`<p>This recording couldn’t play in your browser. Try the original on Wikimedia Commons.</p><a class="btn primary" href="${credit(e)}" target="_blank" rel="noopener noreferrer">Open recording ↗</a>`);
+    if(e.audioKind==='ai'){
+      dialog('AI sample unavailable','<p>This sample couldn’t play. Check your connection and try again.</p>');
+    }else{
+      dialog('Recording unavailable',`<p>This recording couldn’t play in your browser. Try the original on Wikimedia Commons.</p><a class="btn primary" href="${credit(e)}" target="_blank" rel="noopener noreferrer">Open recording ↗</a>`);
+    }
   }
 }
 let lastList=null;
@@ -534,7 +566,7 @@ document.addEventListener('click',ev=>{
     case 'close':close();break;
     case 'filters':resultFilters();break;
     case 'clearForm':
-      $$('#filter-form select').forEach(s=>s.value='');$('#filter-form input').checked=false;break;
+      $$('#filter-form select').forEach(s=>s.value='');break;
     case 'reset':state.filters={};sync();refresh();break;
     case 'resetAll':
       state.filters={};state.q='';$('#query').value='';sync();refresh();break;
