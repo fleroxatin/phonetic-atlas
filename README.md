@@ -1,4 +1,4 @@
-# Phonetic Atlas
+# Phonarium
 
 [Open the library](https://fleroxatin.github.io/phonetic-atlas/) · [Browse categories](https://fleroxatin.github.io/phonetic-atlas/#/?view=categories) · [Open the IPA and extIPA charts](https://fleroxatin.github.io/phonetic-atlas/#/?view=chart)
 
@@ -10,7 +10,7 @@ The combined list includes 3,379 entries. This counts transcriptions, symbols, a
 
 ## Personal library
 
-Create a sound from scratch or use an existing guide as a template. My sounds and Saved are private to the current browser profile and site origin. Use **My sounds → Export library** for a JSON backup. Import merges bookmarks and adds new IDs, preserving entries already in the library. Custom detail links only work where the corresponding entry exists.
+Create a sound from scratch or use an existing guide as a template. The source label **Phonarium** identifies sounds you created or imported. My sounds and Saved are private to the current browser profile and site origin. Use **My sounds → Export library** for a JSON backup. Import merges bookmarks and adds new IDs, preserving entries already in the library. Custom detail links only work where the corresponding entry exists.
 
 ## Data and credits
 

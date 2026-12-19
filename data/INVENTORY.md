@@ -1,4 +1,4 @@
-# Phonetic Atlas inventory notes
+# Phonarium inventory notes
 
 The inventory in [inventory.js](inventory.js) adapts **[PHOIBLE 2.0](https://phoible.org/)**, edited by Steven Moran and Daniel McCloy, 2019. Max Planck Institute for the Science of Human History, Jena. [Archived release](https://doi.org/10.5281/zenodo.2626687).
 

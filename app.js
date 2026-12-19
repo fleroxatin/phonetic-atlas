@@ -42,6 +42,9 @@ const button = (key,ico,title,cls='',id='') => `<button type="button" class="btn
 const types = { Consonant:'Consonants', Vowel:'Vowels', Diacritic:'Diacritics', Suprasegmental:'Suprasegmentals', Tone:'Tones', Notation:'Notation' };
 const features = { place:'Place', manner:'Manner', voice:'Voicing', height:'Height', backness:'Backness', rounding:'Rounding' };
 const systems = ['IPA','extIPA','PHOIBLE','Custom'];
+const siteName=$('.brand').textContent.trim();
+// Keep the original source ID for existing filter links, imports and saved sounds.
+const sourceLabel=system=>system==='Custom'?siteName:system;
 const main=$('#main'), panel=$('#panel');
 let toastTimeout;
 function toast(message){
@@ -69,6 +72,7 @@ function dialog(title,html,cls=''){
   panel.showModal();
   panel.scrollTop=0;
 }
+// Retain libraries saved under the original site name.
 const storageKey='phonetic-atlas.v1';
 const backup=()=>({version:1,custom:custom.map(cleanEntry),saved:[...saved]});
 let saved=new Set(), custom=[];
@@ -122,7 +126,7 @@ function indexEntry(e){
   e.key=norm(e.symbol);
   e.points=Array.from(raw(e),c=>c.codePointAt(0));
   e.audio=e.system!=='Custom' && ['Consonant','Vowel'].includes(e.type) && !e.symbol.includes('|') && transcriptions.get(e.key);
-  const keywords=[e.name,e.type,types[e.type],e.system,...Object.keys(features).map(k=>e[k]),...(e.aliases||[]),...(e.examples||[]),codepoints(e),e.inventoryCount?'PHOIBLE':''].join(' ').toLowerCase().split(/[^\p{L}\p{M}\d+]+/u);
+  const keywords=[e.name,e.type,types[e.type],e.system,sourceLabel(e.system),...Object.keys(features).map(k=>e[k]),...(e.aliases||[]),...(e.examples||[]),codepoints(e),e.inventoryCount?'PHOIBLE':''].join(' ').toLowerCase().split(/[^\p{L}\p{M}\d+]+/u);
   e.words=new Set(keywords);
   e.aliasSet=new Set((e.aliases||[]).map(x=>x.toLowerCase()));
   byId.set(e.id,e);
@@ -164,7 +168,7 @@ function activeSort(){
 }
 const pageTitle={home:'Sound library',saved:'Saved sounds',mine:'My sounds'};
 function home(){
-  document.title=pageTitle[state.tab]+' · Phonetic Atlas';
+  document.title=pageTitle[state.tab]+' · '+siteName;
   const intro={
     home:`${fmt(library.length+custom.length)} entries · IPA, extIPA and PHOIBLE${custom.length?' · My sounds':''}`,
     saved:'Your bookmarked sounds and symbols, saved in this browser.',
@@ -198,7 +202,7 @@ function findResults(){
   const sym=norm(q);
   const word=q.toLowerCase();
   const pieces=word.split(/[^\p{L}\p{M}\d+]+/u).filter(Boolean);
-  const source=systems.find(s=>s.toLowerCase()===word);
+  const source=systems.find(s=>s.toLowerCase()===word||sourceLabel(s).toLowerCase()===word);
   const category=Object.keys(types).find(k=>k.toLowerCase()===word||types[k].toLowerCase()===word);
   const exactFeature=Object.keys(features).find(k=>filterValues[k].some(v=>v.toLowerCase()===word));
   const symbolQuery=Array.from(q).length===1||q.includes('◌');
@@ -261,7 +265,7 @@ function refresh(){
   const pairs=Object.entries(state.filters);
   $('[data-do="filters"]').classList.toggle('applied',pairs.length>0);
   $('[data-do="random"]').disabled=!results.length;
-  $('#active').innerHTML=pairs.length?`<div class="chips">${pairs.map(([key,v])=>`<button data-remove="${key}">${key==='audio'?'With audio':esc(v)}${icon('x',15)}</button>`).join('')}<button data-do="reset">Clear filters</button></div>`:'';
+  $('#active').innerHTML=pairs.length?`<div class="chips">${pairs.map(([key,v])=>`<button data-remove="${key}">${key==='audio'?'With audio':esc(key==='system'?sourceLabel(v):v)}${icon('x',15)}</button>`).join('')}<button data-do="reset">Clear filters</button></div>`:'';
   const el=$('#results');
   if(!results.length){
     let title='No matching sounds', note='Try another symbol, spelling, or filter.',cta=button('resetAll','','Reset search');
@@ -286,7 +290,7 @@ function refresh(){
       const marks=group.slice(0,5).map(e=>symbol(e,'mini')).join('');
       const breakdown=systems.filter(s=>!state.filters.system||state.filters.system===s).map(s=>[s,group.filter(e=>hasSource(e,s)).length]).filter(x=>x[1]);
       return `<article class="category ${type}"><div class="cat-heading"><h2><button data-group="${type}">${label}</button></h2><span>${fmt(group.length)}</span></div>
-        <div class="samples">${marks}</div><div class="breakdown">${breakdown.map(([s,n])=>`<button data-group="${type}" data-source="${s}">${s} <b>${fmt(n)}</b></button>`).join('')}</div>
+        <div class="samples">${marks}</div><div class="breakdown">${breakdown.map(([s,n])=>`<button data-group="${type}" data-source="${s}">${esc(sourceLabel(s))} <b>${fmt(n)}</b></button>`).join('')}</div>
         <button class="browse" aria-label="Browse ${label.toLowerCase()}" data-group="${type}">${icon('arrow',20)}</button></article>`;
     }).join('')}</div><p class="note">Some transcriptions appear in more than one source. Each counts once in its category.</p>`;
   }else{
@@ -331,14 +335,14 @@ function bookmark(e,large=false){
 function row(e){
   return `<div class="row sound" role="row" data-open="${e.id}">
     <div role="cell" class="letter">${symbol(e)}</div>
-    <div role="cell" class="name"><div class="listenbox">${playBtn(e)}</div><div><a href="${href(e)}">${esc(e.name)}</a><small>${e.type} · ${e.system}</small></div></div>
+    <div role="cell" class="name"><div class="listenbox">${playBtn(e)}</div><div><a href="${href(e)}">${esc(e.name)}</a><small>${e.type} · ${esc(sourceLabel(e.system))}</small></div></div>
     <div role="cell" class="kind">${badge(e)}</div>
-    <div role="cell" class="system">${e.system}</div>
+    <div role="cell" class="system">${esc(sourceLabel(e.system))}</div>
     <div role="cell" class="row-controls">${action('copy','copy','Copy symbol',e.id)}${bookmark(e)}${icon('right',17)}</div></div>`;
 }
 function resultFilters(){
   dialog('Filter sounds',`<form id="filter-form"><div class="form-grid">
-    ${Object.entries(fields).map(([k,v])=>`<label>${v}<select name="${k}"><option value="">Any ${v.toLowerCase()}</option>${filterValues[k].map(value=>`<option${state.filters[k]===value?' selected':''}>${esc(value)}</option>`).join('')}</select></label>`).join('')}
+    ${Object.entries(fields).map(([k,v])=>`<label>${v}<select name="${k}"><option value="">Any ${v.toLowerCase()}</option>${filterValues[k].map(value=>`<option value="${esc(value)}"${state.filters[k]===value?' selected':''}>${esc(k==='system'?sourceLabel(value):value)}</option>`).join('')}</select></label>`).join('')}
     </div><label class="checkbox"><input type="checkbox" name="audio" value="1" ${state.filters.audio?'checked':''}>Only entries with a recording</label>
     <div class="formfoot">${button('clearForm','','Clear all')}<button class="btn primary">Apply filters</button></div></form>`);
   $('#filter-form').onsubmit=ev=>{
@@ -356,11 +360,11 @@ function examples(items){
 }
 function detail(e){
   if(!e){
-    document.title='Entry unavailable · Phonetic Atlas';
+    document.title='Entry unavailable · '+siteName;
     main.innerHTML='<section class="wrap empty"><h1>Entry unavailable</h1><p>Custom sounds are stored in the browser where you created them.</p><a href="#/" class="btn primary">Explore sounds</a></section>';
     return;
   }
-  document.title=e.symbol+' · '+e.name+' · Phonetic Atlas';
+  document.title=e.symbol+' · '+e.name+' · '+siteName;
   const personal=e.system==='Custom', IsSound=['Consonant','Vowel'].includes(e.type);
   const props=Object.entries(features).filter(([k])=>e[k]);
   const inv=e.system==='PHOIBLE'?e.examples:e.inventoryExamples;
@@ -370,7 +374,7 @@ function detail(e){
       <div class="actions">${personal?button('edit','edit','Edit sound','',e.id):button('link','link','Copy link')}${bookmark(e,true)}</div></div>
     <div class="detail-top">
       <div class="display-glyph"><span class="sym" style="font-size:${Math.max(32,Math.min(118,235/Math.max(1,[...e.symbol.replace(/\p{M}/gu,'')].length)))}px">${renderIPA(e.symbol)}</span>${action('copy','copy','Copy symbol',e.id)}</div>
-      <div><div class="meta">${badge(e)} <span>${e.system}</span></div><h1>${esc(e.name)}</h1><p>${esc(e.description)}</p>
+      <div><div class="meta">${badge(e)} <span>${esc(sourceLabel(e.system))}</span></div><h1>${esc(e.name)}</h1><p>${esc(e.description)}</p>
       ${e.audio?`<div class="audio-line">${playBtn(e,true)}<a target="_blank" rel="noopener noreferrer" href="${credit(e)}">Recording credits ↗</a></div>`:''}</div>
     </div>
     <div class="details">
@@ -391,7 +395,7 @@ function detail(e){
 }
 function about(){
   const ext=(url,title)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`;
-  dialog('About Phonetic Atlas',`<div class="article">
+  dialog('About '+siteName,`<div class="article">
     <p>Browse speech sounds, transcription marks, and tone patterns. Select any row to open a guide, or use the play button to hear a recording where one is available.</p>
     <h3>What’s included</h3>
     <p>This edition contains ${fmt(library.length)} reference entries. The combined list brings together chart symbols and documented transcriptions, including variants and combinations. Historical languages and unrecorded speech make a complete list of every sound ever spoken impossible.</p>
@@ -402,7 +406,7 @@ function about(){
     <p>Playback streams original recordings from Wikimedia Commons. Open “Recording credits” on each sound page for its author and license. File matches use the ${ext('https://commons.wikimedia.org/wiki/Module:IPA_symbol/data','Commons IPA index')} under CC BY-SA 4.0.</p>
     <p>Gentium, Newsreader and DM Sans are used under the SIL Open Font License.</p>
     <h3>Your library</h3>
-    <p>Bookmarks and custom sounds stay in this browser. To back them up or transfer them, use Export library in My sounds. Clearing site data removes local entries.</p></div>`,'about-panel');
+    <p>The source label “${esc(siteName)}” identifies sounds you created or imported. Bookmarks and custom sounds stay in this browser. To back them up or transfer them, use Export library in My sounds. Clearing site data removes local entries.</p></div>`,'about-panel');
 }
 function editor(source,editing=false){
   const e=source||{};
@@ -443,7 +447,7 @@ function removeSound(e){
 function download(){
   const file=new Blob([JSON.stringify(backup(),null,2)],{type:'application/json'});
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(file);a.download='phonetic-atlas.json';a.click();
+  a.href=URL.createObjectURL(file);a.download=siteName.toLowerCase()+'.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 $('#import').onchange=async event=>{
@@ -459,7 +463,7 @@ $('#import').onchange=async event=>{
     for(const id of data.saved)if(byId.has(id))saved.add(id);
     if(persist())toast(`Imported ${count} new sounds and merged bookmarks`);
     home();
-  }catch{toast('Choose a Phonetic Atlas JSON export under 6 MB.');}
+  }catch{toast('Choose a '+siteName+' JSON export under 6 MB.');}
 };
 async function copyText(s,message){
   try{await navigator.clipboard.writeText(s);toast(message);}

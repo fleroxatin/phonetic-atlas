@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fafaf8">
-  <title>Phonetic Atlas · Sound library</title>
+  <title>Phonarium · Sound library</title>
+  <meta name="application-name" content="Phonarium">
   <meta name="description" content="A searchable, interactive IPA and extIPA reference. Explore speech sounds, listen to examples, learn how to pronounce them, and build a sound library of your own.">
   <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
   <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,13 +19,13 @@
   <link rel="stylesheet" href="glyphs.css">
   <script src="glyphs.js" defer></script>
   <script src="charts.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=phonarium" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header>
     <div class="wrap headerbar">
-      <a class="brand" href="#/" aria-label="Phonetic Atlas home"><img alt="" src="assets/mark.svg" width="36" height="36">Phonetic Atlas</a>
+      <a class="brand" href="#/" aria-label="Phonarium home"><img alt="" src="assets/mark.svg" width="36" height="36">Phonarium</a>
       <nav aria-label="Library">
         <a href="#/" data-tab="home">Library</a>
         <a href="#/saved" data-tab="saved">Saved</a>
@@ -39,7 +40,7 @@
   <main id="main" tabindex="-1">
     <noscript>Enable JavaScript to search and explore the sound library.</noscript>
   </main>
-  <footer class="wrap"><span>Phonetic Atlas</span><button type="button" data-do="about">About the data &amp; sources</button></footer>
+  <footer class="wrap"><span>Phonarium</span><button type="button" data-do="about">About the data &amp; sources</button></footer>
   <dialog id="panel" aria-labelledby="panel-title"></dialog>
   <div class="toast" role="status" aria-live="polite"></div>
   <input type="file" id="import" accept="application/json,.json" hidden>
