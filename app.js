@@ -218,7 +218,8 @@ function findResults(){
     if(e.symbol===q)return originalIds.has(e.id)||e.system==='Custom'?0:e.type==='Notation'?0.4:0.2;
     if(!symbolQuery&&e.system==='IPA'&&word==='ng'&&e.symbol==='ŋ')return 0.5;
     if(sym&&e.key===sym)return 1;
-    if(e.lower===word||(sym&&e.key.includes('|')&&e.key.split('|').includes(sym)))return 2;
+    if(e.lower===word)return e.system==='IPA'?1.5:e.system==='extIPA'?1.6:e.type==='Notation'?2.5:2;
+    if(sym&&e.key.includes('|')&&e.key.split('|').includes(sym))return 2;
     if(form)return e.kind===form?3:-1;
     if(source)return hasSource(e,source)?3:-1;
     if(category)return e.type===category?3:-1;
