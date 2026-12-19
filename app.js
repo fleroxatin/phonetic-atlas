@@ -101,9 +101,18 @@ for(const inv of window.INVENTORY){
     match.aliases=[...(match.aliases||[]),...(inv.aliases||[])];
   } else library.push(inv);
 }
-const front=['ʃ','ə','ŋ','ʬ','ɬ','ø','t͡ʃ','ʘ','ɹ','ɑ','ʒ','ɲ','◌̃'];
-const order=e=>{const i=front.indexOf(e.symbol);return i<0?999:i;};
-library.sort((a,b)=>order(a)-order(b));
+// Compare the code points shown on each entry's Unicode line. The dotted
+// circle used to display combining marks is not part of the transcription.
+const alphabetic=new Intl.Collator('en');
+// IPA stress and length marks are modifier letters. Put them after base letters.
+const startsWithLetter=e=>/^[\p{Lu}\p{Ll}\p{Lt}\p{Lo}]/u.test(e.symbol);
+function unicodeOrder(a,b){
+  const left=a.points, right=b.points;
+  for(let i=0;i<Math.min(left.length,right.length);i++){
+    if(left[i]!==right[i])return left[i]-right[i];
+  }
+  return left.length-right.length || alphabetic.compare(a.name,b.name);
+}
 const byId=new Map();
 const fields={type:'Category',system:'Source',...features};
 const filterValues={type:Object.keys(types),system:systems};
@@ -111,6 +120,7 @@ for(const k of Object.keys(features))filterValues[k]=[...new Set(library.map(e=>
 const transcriptions = new Map(Object.entries(window.AUDIO).map(([s,path])=>[norm(s),path]));
 function indexEntry(e){
   e.key=norm(e.symbol);
+  e.points=Array.from(raw(e),c=>c.codePointAt(0));
   e.audio=e.system!=='Custom' && ['Consonant','Vowel'].includes(e.type) && !e.symbol.includes('|') && transcriptions.get(e.key);
   const keywords=[e.name,e.type,types[e.type],e.system,...Object.keys(features).map(k=>e[k]),...(e.aliases||[]),...(e.examples||[]),codepoints(e),e.inventoryCount?'PHOIBLE':''].join(' ').toLowerCase().split(/[^\p{L}\p{M}\d+]+/u);
   e.words=new Set(keywords);
@@ -127,7 +137,7 @@ function readState(){
   const s=defaults(), p=new URLSearchParams(params);
   if(['saved','mine'].includes(path))s.tab=path;
   if(['categories','chart'].includes(p.get('view')))s.view=p.get('view');
-  if(['name','symbol','reverse','common'].includes(p.get('sort')))s.sort=p.get('sort');
+  if(Object.hasOwn(sortOptions,p.get('sort')))s.sort=p.get('sort');
   s.q=p.get('q')||'';
   for(const k of Object.keys(fields))if(filterValues[k].includes(p.get(k)))s.filters[k]=p.get(k);
   if(p.has('audio'))s.filters.audio='1';
@@ -148,7 +158,10 @@ function updateNav(){
   }
 }
 const viewOptions={list:['list','List'],categories:['grid','Categories'],chart:['table','IPA chart']};
-const sortOptions={default:'Atlas order',name:'Name A–Z',reverse:'Name Z–A',symbol:'Symbol A–Z',common:'Most inventories'};
+const sortOptions={default:'Best match',unicode:'Unicode order',symbol:'Symbol A–Z',name:'Name A–Z',reverse:'Name Z–A',common:'Most inventories'};
+function activeSort(){
+  return state.sort==='default'&&!state.q.trim()?'unicode':state.sort;
+}
 const pageTitle={home:'Sound library',saved:'Saved sounds',mine:'My sounds'};
 function home(){
   document.title=pageTitle[state.tab]+' · Phonetic Atlas';
@@ -195,7 +208,7 @@ function findResults(){
   const f=Object.entries(state.filters);
   const rank=e=>{
     if(e.symbol===q)return 0;
-    if(!symbolQuery&&e.system==='IPA'&&word==='ng'&&e.symbol==='ŋ')return 1;
+    if(!symbolQuery&&e.system==='IPA'&&word==='ng'&&e.symbol==='ŋ')return 0.5;
     if(sym&&e.key===sym)return 1;
     if(e.name.toLowerCase()===word||e.key.split('|').includes(sym)&&sym)return 2;
     if(source)return hasSource(e,source)?3:-1;
@@ -219,10 +232,19 @@ function findResults(){
     scores.set(e,score);
     return score>=0;
   });
-  if(state.sort==='name'||state.sort==='reverse')list.sort((a,b)=>a.name.localeCompare(b.name)*(state.sort==='name'?1:-1));
-  if(state.sort==='symbol')list.sort((a,b)=>a.symbol.localeCompare(b.symbol));
-  if(state.sort==='common')list.sort((a,b)=>(b.inventoryCount||0)-(a.inventoryCount||0));
-  if(q&&state.sort==='default')list.sort((a,b)=>scores.get(a)-scores.get(b));
+  if(state.view==='chart')return list;
+  const sort=activeSort();
+  list.sort((a,b)=>{
+    let delta=0;
+    if(sort==='default')delta=scores.get(a)-scores.get(b);
+    if(sort==='name'||sort==='reverse')delta=alphabetic.compare(a.name,b.name)*(sort==='name'?1:-1);
+    if(sort==='symbol'){
+      const lettersFirst=Number(startsWithLetter(b))-Number(startsWithLetter(a));
+      delta=lettersFirst||alphabetic.compare(a.symbol,b.symbol);
+    }
+    if(sort==='common')delta=(b.inventoryCount||0)-(a.inventoryCount||0);
+    return delta||unicodeOrder(a,b);
+  });
   return list;
 }
 function refresh(){
@@ -232,8 +254,9 @@ function refresh(){
   $('.search kbd').hidden=!!state.q;
   $('.search button').hidden=!state.q;
   for(const b of $$('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===state.view));
-  $('#sort').value=state.sort;
-  $('.sort span').textContent=sortOptions[state.sort];
+  $('#sort option[value="default"]').hidden=!state.q.trim();
+  $('#sort').value=activeSort();
+  $('.sort span').textContent=sortOptions[activeSort()];
   $('.sort').hidden=state.view==='chart';
   const pairs=Object.entries(state.filters);
   $('[data-do="filters"]').classList.toggle('applied',pairs.length>0);
@@ -257,7 +280,7 @@ function refresh(){
   if(state.view==='chart'){
     el.innerHTML=summary+charts(results);
   }else if(state.view==='categories'){
-    el.innerHTML=summary+`<div class="category-grid">${Object.entries(types).map(([type,label])=>{
+    el.innerHTML=summary+`<div class="category-grid">${Object.entries(types).sort((a,b)=>alphabetic.compare(a[1],b[1])).map(([type,label])=>{
       const group=results.filter(e=>e.type===type);
       if(!group.length)return '';
       const marks=group.slice(0,5).map(e=>symbol(e,'mini')).join('');

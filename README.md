@@ -4,6 +4,8 @@
 
 A plain HTML, CSS, and JavaScript reference for speech sounds and transcription. Use `/` to focus search. Try a symbol, a feature like **bilabial**, an alias like **schwa**, or a language name. Choose a row for a pronunciation or notation guide.
 
+Lists open in Unicode code point order, so punctuation appears before letters. Dotted circles used to display combining marks are ignored. Choose [Symbol A–Z](https://fleroxatin.github.io/phonetic-atlas/#/?sort=symbol) for letters first or [Name A–Z](https://fleroxatin.github.io/phonetic-atlas/#/?sort=name) for alphabetical sound names. Search defaults to the best matches, with Unicode order breaking ties.
+
 The combined list includes 3,379 entries. This counts transcriptions, symbols, and marks. It cannot represent every sound in human history. Even a single transcription can cover a range of realizations. PHOIBLE guidance is approximate and interpreted from features and spelling.
 
 ## Personal library
