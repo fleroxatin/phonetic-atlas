@@ -1,0 +1,51 @@
+/* Keep each replacement on its surrounding text baseline. */
+.ipa-bound, .ipa-circled {
+  position: relative;
+  display: inline-block;
+  font-family: Gentium, serif;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
+}
+.ipa-bound > span, .ipa-circled > span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+.ipa-bound::before, .ipa-circled::before {
+  content: attr(data-print);
+}
+.ipa-circled {
+  width: 1.02em;
+}
+.ipa-bound {
+  margin-inline: .07em;
+}
+.ipa-circled::before {
+  font-size: .77em;
+}
+.ipa-circled::after, .ipa-bound::after {
+  content: "";
+  box-sizing: border-box;
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: max(.042em, 1px) solid currentColor;
+}
+.ipa-circled::after {
+  top: 50%;
+  width: .96em;
+  height: .96em;
+}
+.ipa-bound::after {
+  top: 99%;
+  width: .46em;
+  height: .44em;
+  border-width: max(.03em, 1px);
+  border-block-color: transparent;
+}
+.ipa-left::after { border-right-color: transparent; }
+.ipa-right::after { border-left-color: transparent; }

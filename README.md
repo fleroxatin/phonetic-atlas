@@ -1,0 +1,22 @@
+# Phonetic Atlas
+
+[Open the library](https://fleroxatin.github.io/phonetic-atlas/) · [Browse categories](https://fleroxatin.github.io/phonetic-atlas/#/?view=categories) · [Open the IPA and extIPA charts](https://fleroxatin.github.io/phonetic-atlas/#/?view=chart)
+
+A plain HTML, CSS, and JavaScript reference for speech sounds and transcription. Use `/` to focus search. Try a symbol, a feature like **bilabial**, an alias like **schwa**, or a language name. Choose a row for a pronunciation or notation guide.
+
+The combined list includes 3,379 entries. This counts transcriptions, symbols, and marks. It cannot represent every sound in human history. Even a single transcription can cover a range of realizations. PHOIBLE guidance is approximate and interpreted from features and spelling.
+
+## Personal library
+
+Create a sound from scratch or use an existing guide as a template. My sounds and Saved are private to the current browser profile and site origin. Use **My sounds → Export library** for a JSON backup. Import merges bookmarks and adds new IDs, preserving entries already in the library. Custom detail links only work where the corresponding entry exists.
+
+## Data and credits
+
+- The IPA and extIPA reference and interactive tables adapt the [IPA chart](https://www.internationalphoneticassociation.org/content/chart) by the International Phonetic Association and [extIPA chart](https://www.icpla.org.uk/resources) by ICPLA. The adapted charts use [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Selected example words are from the [UCLA Phonetics Lab Archive](https://archive.phonetics.ucla.edu/).
+- The language inventory adapts [PHOIBLE 2.0](https://phoible.org/) by Steven Moran and Daniel McCloy (eds.), 2019, under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). See [inventory notes](data/INVENTORY.md) for conventions, source abbreviations, processing, and licensing.
+- Audio links adapt the [Wikimedia Commons IPA index](https://commons.wikimedia.org/wiki/Module:IPA_symbol/data) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Recordings stream directly from Wikimedia on request. Each sound with audio links to the original file page for its author, terms, and license.
+- [Gentium](assets/OFL.txt), [DM Sans](assets/dm-sans-LICENSE.txt), and [Newsreader](assets/newsreader-LICENSE.txt) are distributed under the SIL Open Font License.
+
+## Running locally
+
+Serve this directory over HTTP on localhost. For example, run `python -m http.server 8000` with Python 3, then open [localhost](http://localhost:8000/). No build or package installation is required. GitHub Pages publishes from the repository root on `main`.
