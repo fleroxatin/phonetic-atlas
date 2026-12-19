@@ -6,11 +6,13 @@ A plain HTML, CSS, and JavaScript reference for speech sounds and transcription.
 
 Lists open in Unicode code point order, so punctuation appears before letters. Dotted circles used to display combining marks are ignored. Choose [Symbol A–Z](https://fleroxatin.github.io/phonetic-atlas/#/?sort=symbol) for letters first or [Name A–Z](https://fleroxatin.github.io/phonetic-atlas/#/?sort=name) for alphabetical sound names. Search defaults to the best matches, with Unicode order breaking ties.
 
-The combined list includes 3,379 entries. This counts transcriptions, symbols, and marks. It cannot represent every sound in human history. Even a single transcription can cover a range of realizations. PHOIBLE guidance is approximate and interpreted from features and spelling.
+The library includes **13,808 entries** covering chart symbols, documented transcriptions, historical letters, practice glides, voice settings and other notations. These are not all separate sounds. [Data sources, licenses and JSON export](data/REFERENCE.md)
+
+Browse [diphthongs](https://fleroxatin.github.io/phonetic-atlas/#/?kind=Diphthong), [triphthongs](https://fleroxatin.github.io/phonetic-atlas/#/?kind=Triphthong), [historical forms](https://fleroxatin.github.io/phonetic-atlas/#/?system=Historical) or [voice qualities](https://fleroxatin.github.io/phonetic-atlas/#/?system=VoQS). Searching `ao`, `[a] → [o]` or `a -> o` finds the same [named transition](https://fleroxatin.github.io/phonetic-atlas/#/sound/inv-61-6f). Look up an individual Unicode character with a code such as `U+0259`.
 
 ## Pronunciation audio
 
-All 3,202 built-in consonant and vowel entries have audio. Use **Filters → Audio** to browse [235 entries with recordings](https://fleroxatin.github.io/phonetic-atlas/#/?audio=recording) or [2,967 entries with AI samples](https://fleroxatin.github.io/phonetic-atlas/#/?audio=ai). Clips load on demand. Personal entries stay in your browser and are outside this collection.
+The original 3,202 consonant and vowel entries retain their audio. Use **Filters → Audio** to browse [235 entries with recordings](https://fleroxatin.github.io/phonetic-atlas/#/?audio=recording) or [2,967 entries with AI samples](https://fleroxatin.github.io/phonetic-atlas/#/?audio=ai). Clips load on demand. Additional reference entries have no audio. Personal entries stay in your browser and are outside this collection.
 
 The **AI** label marks synthetic approximations for 1,913 consonants and 1,054 vowels. Most consonants occur between two [a] vowels. Unreleased stops follow a single [a]. Isolated non-syllabic vowels glide into [a]. Where a vertical bar separates alternative transcriptions, the audio and the guide follow the first variant.
 

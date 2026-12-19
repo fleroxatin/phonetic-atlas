@@ -75,7 +75,7 @@
   const vowelMap={
     i:'000', y:'001', ɨ:'020', ʉ:'021', ɯ:'040', u:'041', ɪ:'110', ʏ:'111', ʊ:'131',
     e:'200', ø:'201', ɘ:'220', ɵ:'221', ɤ:'240', o:'241', ə:'320', ɚ:'320',
-    ɛ:'400', œ:'401', ɜ:'420', ɞ:'421', ʌ:'440', ɔ:'441', æ:'500', ɐ:'520',
+    ɛ:'400', œ:'401', ɜ:'420', ɝ:'420', ɞ:'421', ʌ:'440', ɔ:'441', æ:'500', ɐ:'520',
     a:'600', ɶ:'601', ɑ:'640', ɒ:'641'
   };
   function vowelTarget(part) {
@@ -85,15 +85,15 @@
     if (mid) h=3;
     if (part.includes('̈')) b=2;
     const height=heights[h], backness=positions[b];
-    const rounding=part.includes('̹')?'More rounded':part.includes('̜')?'Less rounded':r?'Rounded':'Unrounded';
+    const rounding=part.includes('̹')?'More rounded':part.includes('̜')?'Less rounded':'əɚɐ'.includes(letter)?'Variable':r?'Rounded':'Unrounded';
     const mods=marks(part,(mid?'̝̞':'')+'̈',true);
-    if (letter==='ɚ') mods.push(modifiers['˞']);
+    if ('ɚɝ'.includes(letter)) mods.push(modifiers['˞']);
     if (/[̥̊]/.test(part)) mods.push(['voiceless','Shape the vowel with a light stream of air and no vocal fold vibration.']);
     const depth=['toward the front','just behind the front','in the center','just ahead of the back','toward the back'][b];
     const lift=['high','almost as high as it will go','a little above mid-height','at mid-height','a little below mid-height','nearly as low as it will go','low'][h];
-    const lips=part.includes('̹')||part.includes('̜')?'Start with the usual lip position for ['+letter+'].':r?'Round your lips.':'Keep your lips unrounded.';
+    const lips=rounding==='Variable'?'Let the lips rest in a neutral position.':part.includes('̹')||part.includes('̜')?'Start with the usual lip position for ['+letter+'].':r?'Round your lips.':'Keep your lips unrounded.';
     return {height,backness,rounding,mods,lips,lift,depth,
-      target:'['+part+']', quality:[height,backness,rounding].join(' ').toLowerCase()};
+      target:'['+part+']', quality:[height,backness,rounding].filter(x=>x!=='Variable').join(' ').toLowerCase()};
   }
   function vowel(s) {
     const pre=s.startsWith('ˀ')?[prefixes['ˀ']]:[];
@@ -121,17 +121,27 @@
         'Keep your tongue close to one position through the vowel.');
       return {name,steps,height,backness,rounding,description,kind:'Monophthong'};
     }
+    if(parts.length===2&&parts[0].target===parts[1].target){
+      return {name:'Repeated '+quality+' vowel',height,backness,rounding,kind:'Repeated vowel',
+        description:'The transcription repeats the same vowel symbol. It does not by itself specify a change of vowel quality.',
+        steps:['Start at '+parts[0].target+' and keep the same vowel quality.',lips,
+          'Check the source language for the timing of the two written vowels.']};
+    }
     const kind=parts.length===2?'Diphthong':'Triphthong';
-    const labels=[...new Set(parts.flatMap(p=>p.mods.map(m=>m[0])))].filter(m=>m!=='non-syllabic');
-    const name=cap(...labels,kind)+' '+parts.map(p=>p.target).join(' → ');
+    const name=kind+': '+parts.map((p,i)=>{
+      const mods=[...(i?[]:pre),...p.mods].map(m=>m[0]).filter(x=>x!==p.rounding.toLowerCase());
+      return [...new Set(mods),p.quality,'vowel'].join(' ');
+    }).join(' to ');
+    const path=parts.map(p=>p.target).join(' → ');
     parts.forEach((p,i)=>{
       const move=i?'Glide to ':'Start at ';
       steps.push(move+p.target+' with the tongue '+p.lift+' and '+p.depth+' of the mouth. '+p.lips+' '+p.mods.map(m=>m[1]).join(' '));
     });
     steps.push('Join the positions smoothly in one syllable, without a break between them.');
     const description='Move from '+quality+' to '+parts.slice(1).map(p=>p.quality).join(' to ')+' within one syllable. The features describe the starting position.';
-    return {name,steps:steps.map(x=>x.trim()),height,backness,rounding,description,kind};
+    return {name,steps:steps.map(x=>x.trim()),height,backness,rounding,description,kind,path};
   }
+  window.describeVowel=vowel;
 
   function tone(s) {
     const down='Lower your pitch range one step relative to the preceding tone.';

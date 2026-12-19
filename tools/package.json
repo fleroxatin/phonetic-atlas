@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build-data.mjs",
+    "test": "node check.mjs"
+  },
+  "dependencies": {
+    "csv-parse": "6.1.0",
+    "subset-font": "2.10.0"
+  }
+}
